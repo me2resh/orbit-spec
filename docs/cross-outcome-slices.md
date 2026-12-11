@@ -35,7 +35,7 @@ The complete record is [`examples/slice-walking-skeleton.json`](../examples/slic
 
 ## Why the declaration is explicit
 
-ORBIT 0.1 refused a criterion from another outcome. That rule also caught a criterion ID copied from the wrong outcome. The `outcomeIds` declaration keeps that check. A slice must name each outcome before it can contribute a criterion of that outcome. An undeclared cross-outcome criterion still fails validation.
+ORBIT 0.1 refused a criterion from another outcome. That rule also found a criterion ID copied from the wrong outcome. The `outcomeIds` declaration keeps that check. A slice must name each outcome before it can contribute a criterion of that outcome. An undeclared cross-outcome criterion still fails validation.
 
 Rule 6 keeps the declaration accurate. A slice cannot claim an outcome that it does not advance.
 
@@ -56,8 +56,8 @@ Use a single-outcome slice by default. It keeps one change, one review, and one 
 
 Use a cross-outcome slice when one bounded change must advance several outcomes at the same time. Examples:
 
-- **Walking skeleton.** One thin end-to-end path for each outcome. The paths share one deployable unit, one data store, and one release path. The slice proves the structure before each feature grows. A later Reconciliation finds the difference between the skeleton and each criterion.
-- **Shared foundation.** One schema migration or one shared component satisfies criteria in two outcomes. Two slices would describe the same change twice.
+- **Walking skeleton.** One thin end-to-end path for each outcome. The paths share one deployable unit, one data store, and one release path. The slice proves the structure before work on each feature continues. A later Reconciliation finds the difference between the skeleton and each criterion.
+- **Shared component or migration.** One schema migration or one shared component satisfies criteria in two outcomes. Two slices would describe the same change twice.
 
 Do not use a cross-outcome slice to batch unrelated work. Do not use it to avoid one Reconciliation between two changes.
 
@@ -69,7 +69,7 @@ Reduce the risk:
 
 1. Keep each path thin. Contribute the fewest criteria that prove each path.
 2. Write `scope.exclude` for the work that later slices do.
-3. Expect a `partially-verified` assessment for most criteria after a walking skeleton. Cut follow-up slices from the next Reconciliation.
+3. Expect a `partially-verified` assessment for most criteria after a walking skeleton. Create follow-up slices from the next Reconciliation.
 4. Split the slice when a reviewer cannot review it in one session. ORBIT does not set a size limit.
 
 ## Spec version

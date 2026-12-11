@@ -44,9 +44,9 @@ Do not change a delivered slice to point at the new revision. The slice stays pi
 
 The next Reconciliation pins the new revision. It assesses each criterion against the new statement. It can cite the delivered slice and its commits as evidence. New slices pin the new revision.
 
-## Absolute targets do not move
+## Absolute targets do not change
 
-A baseline correction does not loosen a target that is stated as an absolute value. Keep the absolute target unchanged. For example, "at most 50 events" stays "at most 50 events" when the baseline changes.
+A baseline correction does not make a target that is stated as an absolute value less strict. Keep the absolute target unchanged. For example, "at most 50 events" stays "at most 50 events" when the baseline changes.
 
 A target that is stated relative to the baseline changes its absolute value when the baseline changes. For example, "reduce events by 20%" gives a different number. Write the new absolute value in the statement and state the calculation in the `revisionNote`. Do not use a correction to make a target easier than the original intent.
 
@@ -129,4 +129,4 @@ The next Reconciliation pins revision 2 and records the discovery. It cites the 
 }
 ```
 
-The shapes of `evidence` and `discoveries` items are open in v0.1. The item fields above are an example, not a requirement.
+The v0.1 schema does not define the fields of `evidence` and `discoveries` items. The item fields above are an example, not a requirement.

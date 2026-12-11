@@ -1,6 +1,6 @@
 ---
 name: orbit
-description: Use when creating or updating ORBIT plans, snapshots, reconciliations, execution slices, progress reports, or a GitHub slice issue in any repository.
+description: Use this skill to create or update ORBIT plans, snapshots, reconciliations, execution slices, progress reports, or a GitHub slice issue in any repository.
 ---
 
 # ORBIT
@@ -15,7 +15,7 @@ Run this first, before any other step:
 command -v orbit
 ```
 
-If that prints nothing or exits non-zero, `orbit` is not on `PATH`. Tell the user to install it, then stop. Do not write records, do not call `npx`, and do not continue the lifecycle.
+If that prints nothing or exits non-zero, `orbit` is not on `PATH`. Tell the user to install it. Then stop. Do not write records. Do not call `npx`. Do not continue the lifecycle.
 
 Until the npm package is published:
 
@@ -29,7 +29,7 @@ Or, once `orbit-spec` is published:
 npm install -g orbit-spec
 ```
 
-## 2. Where records live
+## 2. Record locations
 
 Create these directories under the project root when they do not already exist:
 
@@ -47,7 +47,7 @@ Name each file so `orbit validate <file>` can infer its type from the basename:
 
 Pass `--output` paths inside those directories. The CLI creates the parent directory when `--output` is set.
 
-After every record is written, run:
+After you write each record, run:
 
 ```sh
 orbit validate --all --root orbit
@@ -55,7 +55,7 @@ orbit validate --all --root orbit
 
 Stop if it exits non-zero. `orbit validate` and `orbit validate --all` without `--root` check the installed package fixtures, not this project's `orbit/` directory. Project checks always pass `--root orbit`.
 
-A single file can also be checked with `orbit validate <file>`, or with `orbit plan <file>`, `orbit snapshot <file>`, `orbit reconcile <file>`, or `orbit slice <file>`. Those typed commands pass the record type explicitly. The root command is still required after each write because it checks cross-record references.
+You can also check a single file with `orbit validate <file>`, or with `orbit plan <file>`, `orbit snapshot <file>`, `orbit reconcile <file>`, or `orbit slice <file>`. Those typed commands pass the record type explicitly. The `orbit validate --all --root orbit` command is still required after each write, because it checks cross-record references.
 
 ## 3. Order
 
@@ -66,13 +66,13 @@ Follow this order. Do not skip ahead.
 3. Reconcile
 4. Slice
 
-Do not create a slice record before its Plan, Project Snapshot, and Reconciliation exist and `orbit validate --all --root orbit` succeeds. Do not create or update a GitHub slice issue before that slice record exists on disk and the same validation succeeds.
+Do not create a slice record before its Plan, Project Snapshot, and Reconciliation exist and `orbit validate --all --root orbit` succeeds. Do not create or update a GitHub slice issue before that slice record exists on disk. The same validation must also succeed first.
 
 The CLI does not infer intent. Pass the flags below explicitly. Do not add flags that are not listed here.
 
 ## 4. Plan
 
-`orbit plan` does not author a Plan. Write the JSON yourself, then validate or copy it.
+`orbit plan` does not create a Plan. Write the JSON yourself. Then validate or copy it.
 
 Validate an existing file:
 
@@ -88,7 +88,18 @@ orbit plan --input <file> [--output <file>]
 
 `--input` is required for the copy form. `--output` is optional; without it the command prints the JSON and does not write a file.
 
-Write `orbit/plans/plan-<id>.json` with only these eight fields, all required. `specVersion` is the string `0.1`. `id` is a non-empty string, the Plan id. `revision` is an integer greater than or equal to 1. `project` is an object with an `id` string. `title` is a non-empty string. `intent` is a non-empty string that states the durable planning intent. `outcomes` is an array of objects with `id` and `title` (`intent` on an outcome is optional). `acceptanceCriteria` is an array of objects with `id`, `outcomeId`, and `statement`. Do not add other properties.
+Write `orbit/plans/plan-<id>.json` with only these eight fields. All eight are required.
+
+- `specVersion`: the string `0.1`.
+- `id`: a non-empty string, the Plan id.
+- `revision`: an integer greater than or equal to 1.
+- `project`: an object with an `id` string.
+- `title`: a non-empty string.
+- `intent`: a non-empty string that states the durable planning intent.
+- `outcomes`: an array of objects with `id` and `title`. `intent` on an outcome is optional.
+- `acceptanceCriteria`: an array of objects with `id`, `outcomeId`, and `statement`.
+
+Do not add other fields.
 
 Then run `orbit validate --all --root orbit`.
 
@@ -106,7 +117,7 @@ Capture the current branch and `HEAD` commit of one or more local git repositori
 orbit snapshot --project <id> --repository <id> --path <git-repo> [--repository <id> --path <git-repo> ...] [--id <id>] [--output <file>]
 ```
 
-`--project` is required. Repeat `--repository` and `--path` as pairs; at least one pair is required, and the counts must match. Each `--path` is a local git repository. Duplicate repository ids are rejected and nothing is written. `--id` and `--output` are optional. When `--id` is omitted, the CLI generates an id that starts with `snapshot-<project-id>-`.
+`--project` is required. Repeat `--repository` and `--path` as pairs. At least one pair is required. The counts must match. Each `--path` is a local git repository. The CLI rejects duplicate repository ids and writes nothing. `--id` and `--output` are optional. When `--id` is omitted, the CLI generates an id that starts with `snapshot-<project-id>-`.
 
 Example for this project:
 
@@ -132,7 +143,7 @@ orbit reconcile --plan <file> --snapshot <file> [--id <id>] [--output <file>]
 
 `--plan` and `--snapshot` are required. `--id` and `--output` are optional. When `--id` is omitted, the CLI generates an id that starts with `reconciliation-<plan-id>-`.
 
-The command copies `planId` and `planRevision` from the Plan and `projectSnapshotId` from the Snapshot. It writes one observation per snapshot repository. Every acceptance criterion is assessed as `not-verified` with empty `evidence` and the explanation `No explicit evidence was supplied for this criterion.` There is no flag for status or evidence. To record evidence, edit the written JSON so each assessment has `criterionId`, `status` (`not-verified`, `partially-verified`, `achieved`, or `contradicted`), and `evidence`, then validate again. Evidence that names a `repositoryId` must use that snapshot repository, and a `commit` on the evidence must equal the snapshot commit.
+The command copies `planId` and `planRevision` from the Plan and `projectSnapshotId` from the Snapshot. It writes one observation per snapshot repository. The command assesses every acceptance criterion as `not-verified` with empty `evidence` and the explanation `No explicit evidence was supplied for this criterion.` There is no flag for status or evidence. To record evidence, edit the written JSON. Give each assessment a `criterionId`, a `status` (`not-verified`, `partially-verified`, `achieved`, or `contradicted`), and `evidence`. Then validate again. Evidence that names a `repositoryId` must use that snapshot repository. A `commit` on the evidence must equal the snapshot commit.
 
 ```sh
 orbit reconcile --plan orbit/plans/plan-<id>.json --snapshot orbit/snapshots/snapshot-<id>.json --output orbit/reconciliations/reconciliation-<id>.json
@@ -156,27 +167,41 @@ orbit slice --plan <file> --reconciliation <file> --outcome <id> --objective <te
 
 Required: `--plan`, `--reconciliation`, `--outcome`, `--objective`, `--why`. Optional: `--outcomes`, `--id`, `--output`, `--contributes`, `--include`, `--exclude`. When `--id` is omitted, the CLI generates an id that starts with `slice-<plan-id>-`.
 
-`--outcome` must be an outcome id on the Plan. It is the primary outcome. Without `--outcomes`, every `--contributes` criterion must belong to it. `--contributes`, `--include`, and `--exclude` are comma-separated lists with no spaces. They map to `contributesTo`, `scope.include`, and `scope.exclude`. Omitted lists are empty. The command sets `basedOn.repositories` to `{}`. It does not copy snapshot commits. A non-empty `basedOn.repositories` object must use repository ids and commits from the Reconciliation's snapshot; add that object by editing the written JSON, then validate again. There is no flag for repository commits.
+`--outcome` must be an outcome id on the Plan. It is the primary outcome. Without `--outcomes`, every `--contributes` criterion must belong to it.
+
+`--contributes`, `--include`, and `--exclude` are comma-separated lists with no spaces. They map to `contributesTo`, `scope.include`, and `scope.exclude`. Omitted lists are empty.
+
+The command sets `basedOn.repositories` to `{}`. It does not copy snapshot commits. A non-empty `basedOn.repositories` object must use repository ids and commits from the Reconciliation's snapshot. To add that object, edit the written JSON. Then validate again. There is no flag for repository commits.
 
 ```sh
 orbit slice --plan orbit/plans/plan-<id>.json --reconciliation orbit/reconciliations/reconciliation-<id>.json --outcome <outcome-id> --objective "<bounded change>" --why "<why this change>" --output orbit/slices/slice-<id>.json
 ```
 
-Use `--outcomes` only when one bounded change must advance several outcomes, for example a walking skeleton. `--outcomes` is a comma-separated list of outcome ids. It must include the `--outcome` id and at least one other outcome id. Each listed outcome needs at least one `--contributes` criterion. The command writes `outcomeIds` and `specVersion` `0.2`. A cross-outcome slice is larger to review. Prefer a single-outcome slice. Read `docs/cross-outcome-slices.md` in the ORBIT repository for the rules.
+Use `--outcomes` only when one bounded change must advance several outcomes, for example a walking skeleton. `--outcomes` is a comma-separated list of outcome ids. It must include the `--outcome` id and at least one other outcome id. Each listed outcome needs at least one `--contributes` criterion. The command writes `outcomeIds` and `specVersion` `0.2`.
+
+A cross-outcome slice is a larger change to review. Prefer a single-outcome slice. Read `docs/cross-outcome-slices.md` in the ORBIT repository for the rules.
 
 Then run `orbit validate --all --root orbit`. Do not run `orbit sync github` until this succeeds.
 
 ## 8. Progress
 
-Progress reads `plans/`, `reconciliations/`, and `slices/` under a record root. It does not read snapshots. It needs at least one Plan.
+`orbit progress` reads `plans/`, `reconciliations/`, and `slices/` under a record root. It does not read snapshots. It needs at least one Plan.
 
 ```sh
 orbit progress --root <directory> [--plan <id>] [--output <file>] [--direction TD|LR]
 ```
 
-`--root` is required. For this skill, `--root` is `orbit`. `--plan`, `--output`, and `--direction` are optional. `--direction` is case-sensitive: `TD` or `LR`. The default graph is `LR`. Any other direction is rejected. Without `--output`, the Markdown report goes to standard output. With `--output`, parent directories are created and the report is written to that file.
+`--root` is required. For this skill, `--root` is `orbit`. `--plan`, `--output`, and `--direction` are optional. `--direction` is case-sensitive: `TD` or `LR`. The default direction is `LR`. Any other direction is rejected.
 
-If more than one Plan id exists under the root, `--plan <id>` is required. The command uses the highest `revision` of that Plan, the latest Reconciliation for that Plan id by `reconciledAt` (ties use id order), and every Slice for that Plan id. Reconciliations and slices may come from earlier Plan revisions. Invalid records exit non-zero before any report is written.
+Without `--output`, the command writes the Markdown report to standard output. With `--output`, the command creates the parent directories and writes the report to that file.
+
+If more than one Plan id exists under the root, `--plan <id>` is required. The command uses these records:
+
+- The highest `revision` of that Plan.
+- The latest Reconciliation for that Plan id by `reconciledAt`. If two Reconciliations have the same `reconciledAt`, the command uses id order.
+- Every slice for that Plan id.
+
+Reconciliations and slices may come from earlier Plan revisions. If a record is not valid, the command exits non-zero before it writes a report.
 
 ```sh
 orbit progress --root orbit
@@ -187,7 +212,7 @@ orbit progress --root orbit --plan <plan-id> --output orbit/progress.md --direct
 
 Run this only after the slice file exists and `orbit validate --all --root orbit` has succeeded for that slice. Never create the GitHub issue first.
 
-Preview the issue. This performs no authentication and no GitHub calls:
+Preview the issue. The `--dry-run` form does not authenticate and does not call GitHub:
 
 ```sh
 orbit sync github --plan <file> --snapshot <file> --reconciliation <file> --slice <file> --repo <owner/name> [--project-owner <owner> --project-number <number>] [--issue <number>] --dry-run
@@ -195,7 +220,10 @@ orbit sync github --plan <file> --snapshot <file> --reconciliation <file> --slic
 
 Required: `--plan`, `--snapshot`, `--reconciliation`, `--slice`, `--repo`. `--repo` is `owner/name`. Optional: `--project-owner`, `--project-number`, `--issue`, `--dry-run`. `--dry-run` takes no value. `--project-number` requires `--project-owner`. `--issue <number>` updates that issue instead of creating one.
 
-Show the dry-run JSON to the user. Remove `--dry-run` only after the user reviews the proposed issue. A real write needs an authenticated GitHub CLI (`gh auth login`). The command rejects an inconsistent project, Plan revision, outcome, acceptance criterion, incomplete Reconciliation assessment, or repository provenance before it calls GitHub.
+Show the dry-run JSON to the user. Remove `--dry-run` only after the user reviews the proposed issue. A real write needs an authenticated GitHub CLI (`gh auth login`). Before it calls GitHub, the command rejects these problems:
+
+- An inconsistent project, Plan revision, outcome, acceptance criterion, or repository provenance.
+- An incomplete Reconciliation assessment.
 
 ```sh
 orbit sync github \

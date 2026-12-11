@@ -15,7 +15,7 @@ An adapter MUST expose these ORBIT operations:
 | Validate a Reconciliation | `orbit reconcile <file>` | Reconciliation JSON file |
 | Validate an Execution Slice | `orbit slice <file>` | Execution Slice JSON file |
 
-When an adapter stores ORBIT records for a managed project, it MUST pass `--root <project-record-root>`. The adapter MUST NOT rely on package fixture validation to stand in for project validation.
+When an adapter stores ORBIT records for a managed project, it MUST pass `--root <project-record-root>`. The adapter MUST NOT use package fixture validation as a replacement for project validation.
 
 An adapter that keeps superseded records MUST move them to `<project-record-root>/history/`. The adapter MUST NOT rewrite `basedOn` on a delivered Execution Slice to name a newer Plan revision or Reconciliation.
 
@@ -48,11 +48,11 @@ The supplied snapshot ID MUST match the Reconciliation's `projectSnapshotId`.
 Without an override, the command searches `snapshots/` under `--root`, beside the Reconciliation's record directory, and under the working directory.
 It also searches the Reconciliation's directory and `orbit/snapshots/` under the working directory.
 If no snapshot is found, the command prints a notice and leaves `basedOn.repositories` empty.
-Requesting repositories without a snapshot is an error.
+A `--repository` request without a snapshot is an error.
 
 An adapter SHOULD pass `--id <slug>` to name each new record.
 Without `--id`, lifecycle commands generate a timestamp ID and print a fallback-ID notice.
-A same-second collision adds a numeric suffix and explains the choice in the notice.
+If a record created in the same second already has the generated ID, the command adds a numeric suffix. The notice explains the choice.
 
 ## Harness independence
 
@@ -60,4 +60,4 @@ An adapter MAY expose these operations as a skill, command, task, rule, or CI st
 
 ## Contract fixtures
 
-The repository test suite runs every required operation against shared fixtures in `examples/`. Adapter implementations should run the same fixtures through their integration surface.
+The repository test suite runs every required operation against shared fixtures in `examples/`. Adapter implementations should run the same fixtures through the interface that they expose.

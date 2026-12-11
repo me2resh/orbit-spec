@@ -1,6 +1,6 @@
 # ORBIT
 
-ORBIT is a portable planning and reconciliation standard for durable software intent, current project reality, and the next bounded execution change.
+ORBIT is a portable planning and reconciliation standard for durable software intent, current project state, and the next bounded execution change.
 
 ORBIT is part of [Agent SDLC](https://agentsdlc.ai). Visit the project website at [orbitspec.dev](https://orbitspec.dev).
 
@@ -8,7 +8,7 @@ This repository is the source for the standard, its schemas, examples, validator
 
 ## Current status
 
-ORBIT v0.2 is under development. Version 0.2 adds cross-outcome Execution Slices. Every 0.1 record stays valid. See [Spec versions](#spec-versions). The repository begins with the four record schemas and examples that currently live in the website repository. The initial Plan, Project Snapshot, Reconciliation, and Execution Slice are under [`orbit/`](orbit/).
+ORBIT v0.2 is under development. Version 0.2 adds cross-outcome Execution Slices. Every 0.1 record stays valid. See [Spec versions](#spec-versions). The repository begins with the four record schemas and examples that are currently in the website repository. The initial Plan, Project Snapshot, Reconciliation, and Execution Slice are under [`orbit/`](orbit/).
 
 ## Records
 
@@ -57,12 +57,12 @@ npx orbit slice examples/slice-minimal.json
 
 `orbit validate --all --root <directory>` validates only the record directories under that root (`plans/`, `snapshots/`, `reconciliations/`, `slices/`). It does not read the package fixtures. Harness adapters that store project records outside this repository must pass `--root`.
 
-A record root can also hold superseded records under `history/`, in the same four subdirectories. Move the superseded Plan revision and its Reconciliation to `history/` when a new Plan revision arrives. Validation applies these rules:
+A record root can also hold superseded records under `history/`, in the same four subdirectories. Move the superseded Plan revision and its Reconciliation to `history/` when you add a new Plan revision. Validation applies these rules:
 
 - The command schema-validates every record under `history/`.
-- History records resolve references. They are never current.
+- Validation resolves the references in history records. History records are never current.
 - Each Plan `id` has at most one revision outside `history/`.
-- A current record can depend on a history record only through `basedOn` provenance on an Execution Slice. A delivered slice keeps the `basedOn` it was cut from.
+- A current record can depend on a history record only through `basedOn` provenance on an Execution Slice. A delivered slice keeps its original `basedOn` value.
 - A Plan `id` and `revision`, or any other record `id`, must be unique across `history/` and the current directories.
 
 `orbit progress` does not read `history/`. See [AgDR-0009](docs/agdr/AgDR-0009-validate-resolves-history.md).
@@ -88,11 +88,11 @@ npx orbit slice --plan plans/plan.json --reconciliation reconciliations/reconcil
 
 ### Record IDs
 
-Pass `--id <slug>` to name each record. This is the recommended usage: a slug such as `slice-login-form` tells a reader what the record is. Without `--id`, the command uses a fallback ID of the form `<kind>-<plan or project>-<UTC timestamp>` and prints a notice on standard error. The command scans nearby records, so a fallback ID never repeats an existing ID. If a record with the same fallback ID already exists, for example because two slices were cut in the same second, the command adds a numeric suffix (`-2`, `-3`) and the notice names the clash.
+Pass `--id <slug>` to name each record. This is the recommended usage: a slug such as `slice-login-form` tells a reader what the record is. Without `--id`, the command uses a fallback ID of the form `<kind>-<plan or project>-<UTC timestamp>` and prints a notice on standard error. The command scans nearby records, so a fallback ID never repeats an existing ID. If a record with the same fallback ID already exists, the command adds a numeric suffix (`-2`, `-3`). This occurs, for example, when the command creates two slices in the same second. The notice identifies the conflict.
 
 ### Slice provenance
 
-`orbit slice` fills `basedOn.repositories` with the repository IDs and commits from the Project Snapshot that the Reconciliation names. A fresh slice therefore passes `orbit validate --all --root <directory>` without hand edits.
+`orbit slice` fills `basedOn.repositories` with the repository IDs and commits from the Project Snapshot that the Reconciliation names. A new slice therefore passes `orbit validate --all --root <directory>` without manual edits.
 
 The command finds the Project Snapshot in this order:
 
@@ -114,7 +114,7 @@ npx orbit slice --root docs/orbit \
 
 ### Cross-outcome slices
 
-A slice names one primary outcome in `outcomeId`. By default, every contributed criterion belongs to that outcome. To contribute criteria from several outcomes, for example in a walking skeleton, pass `--outcomes` with every outcome ID, including the primary outcome:
+A slice names one primary outcome in `outcomeId`. By default, every contributed criterion belongs to that outcome. To contribute criteria from several outcomes, pass `--outcomes` with every outcome ID. Include the primary outcome in this list. The example below creates a slice for a walking skeleton:
 
 ```sh
 npx orbit slice --root docs/orbit \
@@ -194,15 +194,15 @@ node bin/orbit.js progress --root orbit --direction TD
 
 The graph defaults to left-to-right (`graph LR`). Use `--direction TD` for top-down or `--direction LR` explicitly for left-to-right. Values are case-sensitive; anything other than `TD` or `LR` is rejected.
 
-The command reads JSON records from `plans/`, `reconciliations/`, and `slices/` under the root and validates them with the existing schemas before producing output. It selects the highest Plan `revision`, the latest Reconciliation for that Plan ID by `reconciledAt` (ties use ID order), and every Slice for that Plan ID. If multiple Plan IDs exist, pass `--plan <id>`; otherwise the command reports the ambiguity. Reconciliations and slices may come from earlier Plan revisions. Snapshots are not required.
+The command reads JSON records from `plans/`, `reconciliations/`, and `slices/` under the root and validates them with the existing schemas before it produces output. It selects the highest Plan `revision` and every slice for that Plan ID. It also selects the latest Reconciliation for that Plan ID by `reconciledAt`. If two Reconciliations have the same `reconciledAt`, the command uses ID order. If multiple Plan IDs exist, pass `--plan <id>`. If you do not, the command reports the ambiguity. Reconciliations and slices may come from earlier Plan revisions. Snapshots are not required.
 
 Without a Reconciliation, or for a criterion without an assessment, the status is `not-verified`. Each outcome's percentage averages its criteria: `achieved` counts as 1, `partially-verified` as 0.5, and other statuses as 0. Percentages round to whole numbers; outcomes with no criteria show 0%. Slice hexagons link to their contributed criteria.
 
-The Plan node shows its ID and revision; its title stays in the heading. Outcome nodes show `<outcome-id> · <percent>% (<achieved> of <total> achieved, <partial> partly)` on one line. The Outcomes table retains each outcome's full title alongside its ID, percentage, achieved count, partly verified count, and total. Criterion nodes show the criterion ID and up to the first 45 characters of the statement, with whitespace normalized, shortened at a word boundary and followed by an ellipsis when truncated (a first word longer than 45 characters is cut at the limit). Slice nodes show only their IDs. Graph labels are escaped; the criteria table retains outcome titles, full statements, and the first evidence item.
+The Plan node shows its ID and revision; its title stays in the heading. Outcome nodes show `<outcome-id> · <percent>% (<achieved> of <total> achieved, <partial> partly)` on one line. The Outcomes table retains each outcome's full title alongside its ID, percentage, achieved count, partly verified count, and total. Criterion nodes show the criterion ID and up to the first 45 characters of the statement. The command normalizes whitespace in the statement. If the statement is longer than 45 characters, the command shortens it and adds an ellipsis. The command shortens the statement at a word boundary. If the first word is longer than 45 characters, the command shortens the statement at the limit. Slice nodes show only their IDs. The command escapes graph labels. The criteria table keeps outcome titles, full statements, and the first evidence item.
 
-Output is sorted by ID and repeatable, with no generated timestamp. Without `--output` it goes to standard output; with `--output` it is written to the file, creating parent directories as needed. Invalid records cause a non-zero exit before any report is written.
+Output is sorted by ID and repeatable, with no generated timestamp. Without `--output`, the command writes the report to standard output. With `--output`, the command writes the report to the file and creates parent directories as needed. Invalid records cause a non-zero exit before any report is written.
 
-To try the complete SSO example, stage the flat `examples/` records into a temporary root:
+To try the complete SSO example, copy the flat `examples/` records into a temporary root:
 
 ```sh
 example_root="$(mktemp -d)"
