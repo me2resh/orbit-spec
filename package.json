@@ -40,7 +40,7 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1"
   },
-  "description": "ORBIT is a portable planning and reconciliation standard for durable software intent, current project reality, and the next bounded execution change.",
+  "description": "ORBIT is a portable planning and reconciliation standard for durable software intent, current project state, and the next bounded execution change.",
   "directories": {
     "doc": "docs",
     "example": "examples",

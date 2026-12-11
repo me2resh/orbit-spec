@@ -38,7 +38,7 @@
       },
       "minItems": 2,
       "uniqueItems": true,
-      "description": "Since 0.2. Every Outcome that a cross-outcome slice contributes to, including outcomeId. Each listed outcome needs at least one contributed criterion."
+      "description": "Added in 0.2. Every Outcome that a cross-outcome slice contributes to, including outcomeId. Each listed outcome needs at least one contributed criterion."
     },
     "basedOn": {
       "type": "object",
